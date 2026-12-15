@@ -1,0 +1,25 @@
+== local: transactions 740, accepted 740
+  base    tx 400 writes 400  old_mean 0.906  new_rule 0.583  disp 0.6174  phase_disp 0.6174  rank 9.2  old {'comp': 0.93, 'lang': 1.0, 'moti': 0.98, 'occl': 0.99, 'sens': 0.64}  new {'comp': 0.92, 'lang': 0.86, 'moti': 0.93, 'occl': 0.99, 'rule': 0.58, 'sens': 0.75}
+  static  tx 100 writes 100  old_mean 0.523  new_rule 0.583  disp 0.6278  phase_disp 0.1193  rank 2.6  old {'comp': 0.92, 'lang': 0.99, 'moti': 0.08, 'occl': 0.02, 'sens': 0.6}  new {'comp': 0.92, 'lang': 0.85, 'moti': 0.05, 'occl': 0.07, 'rule': 0.58, 'sens': 0.67}
+  junk    tx 100 writes 100  old_mean 0.429  new_rule 0.583  disp 0.7287  phase_disp 0.3746  rank 16.7  old {'comp': 0.84, 'lang': 0.48, 'moti': 0.14, 'occl': 0.05, 'sens': 0.64}  new {'comp': 0.9, 'lang': 0.65, 'moti': 0.1, 'occl': 0.04, 'rule': 0.58, 'sens': 0.7}
+  new     tx 100 writes 100  old_mean 0.598  new_rule 0.573  disp 0.8825  phase_disp 0.4182  rank 7.8  old {'comp': 0.88, 'lang': 0.96, 'moti': 0.4, 'occl': 0.16, 'sens': 0.6}  new {'comp': 0.89, 'lang': 0.91, 'moti': 0.26, 'occl': 0.4, 'rule': 0.57, 'sens': 0.57}
+  return  tx  40 writes  40  old_mean 0.725  new_rule 0.562  disp 0.9082  phase_disp 0.1813  rank 9.0  old {'comp': 0.83, 'lang': 1.0, 'moti': 0.66, 'occl': 0.47, 'sens': 0.67}  new {'comp': 0.89, 'lang': 0.88, 'moti': 0.51, 'occl': 0.5, 'rule': 0.56, 'sens': 0.61}
+== frozen: transactions 740, accepted 400
+  base    tx 400 writes 400  old_mean 0.906  new_rule 0.583  disp 0.6174  phase_disp 0.6174  rank 9.2  old {'comp': 0.93, 'lang': 1.0, 'moti': 0.98, 'occl': 0.99, 'sens': 0.64}  new {'comp': 0.92, 'lang': 0.86, 'moti': 0.93, 'occl': 0.99, 'rule': 0.58, 'sens': 0.75}
+  static  tx 100 writes   0  old_mean 0.906  new_rule 0.583  disp 0.6174  phase_disp 0.0000  rank 8.4  old {'comp': 0.93, 'lang': 1.0, 'moti': 0.98, 'occl': 0.99, 'sens': 0.64}  new {'comp': 0.92, 'lang': 0.86, 'moti': 0.93, 'occl': 0.99, 'rule': 0.58, 'sens': 0.75}
+  junk    tx 100 writes   0  old_mean 0.906  new_rule 0.583  disp 0.6174  phase_disp 0.0000  rank 8.4  old {'comp': 0.93, 'lang': 1.0, 'moti': 0.98, 'occl': 0.99, 'sens': 0.64}  new {'comp': 0.92, 'lang': 0.86, 'moti': 0.93, 'occl': 0.99, 'rule': 0.58, 'sens': 0.75}
+  new     tx 100 writes   0  old_mean 0.906  new_rule 0.583  disp 0.6174  phase_disp 0.0000  rank 8.4  old {'comp': 0.93, 'lang': 1.0, 'moti': 0.98, 'occl': 0.99, 'sens': 0.64}  new {'comp': 0.92, 'lang': 0.86, 'moti': 0.93, 'occl': 0.99, 'rule': 0.58, 'sens': 0.75}
+  return  tx  40 writes   0  old_mean 0.906  new_rule 0.583  disp 0.6174  phase_disp 0.0000  rank 8.4  old {'comp': 0.93, 'lang': 1.0, 'moti': 0.98, 'occl': 0.99, 'sens': 0.64}  new {'comp': 0.92, 'lang': 0.86, 'moti': 0.93, 'occl': 0.99, 'rule': 0.58, 'sens': 0.75}
+== trial: transactions 740, accepted 4
+  base    tx 400 writes   4  old_mean 0.794  new_rule 0.510  disp 0.1679  phase_disp 0.1679  rank 7.0  old {'comp': 0.88, 'lang': 0.83, 'moti': 0.8, 'occl': 0.8, 'sens': 0.66}  new {'comp': 0.89, 'lang': 0.72, 'moti': 0.75, 'occl': 0.86, 'rule': 0.51, 'sens': 0.61}
+  static  tx 100 writes   0  old_mean 0.794  new_rule 0.510  disp 0.1679  phase_disp 0.0000  rank 7.0  old {'comp': 0.88, 'lang': 0.83, 'moti': 0.8, 'occl': 0.8, 'sens': 0.66}  new {'comp': 0.89, 'lang': 0.72, 'moti': 0.75, 'occl': 0.86, 'rule': 0.51, 'sens': 0.61}
+  junk    tx 100 writes   0  old_mean 0.794  new_rule 0.510  disp 0.1679  phase_disp 0.0000  rank 7.0  old {'comp': 0.88, 'lang': 0.83, 'moti': 0.8, 'occl': 0.8, 'sens': 0.66}  new {'comp': 0.89, 'lang': 0.72, 'moti': 0.75, 'occl': 0.86, 'rule': 0.51, 'sens': 0.61}
+  new     tx 100 writes   0  old_mean 0.794  new_rule 0.510  disp 0.1679  phase_disp 0.0000  rank 7.0  old {'comp': 0.88, 'lang': 0.83, 'moti': 0.8, 'occl': 0.8, 'sens': 0.66}  new {'comp': 0.89, 'lang': 0.72, 'moti': 0.75, 'occl': 0.86, 'rule': 0.51, 'sens': 0.61}
+  return  tx  40 writes   0  old_mean 0.794  new_rule 0.510  disp 0.1679  phase_disp 0.0000  rank 7.0  old {'comp': 0.88, 'lang': 0.83, 'moti': 0.8, 'occl': 0.8, 'sens': 0.66}  new {'comp': 0.89, 'lang': 0.72, 'moti': 0.75, 'occl': 0.86, 'rule': 0.51, 'sens': 0.61}
+== bp: transactions 400, accepted 400  BOOTSTRAP FAILED
+  base    tx 400 writes 400  old_mean 0.775  new_rule 0.521  disp 0.5306  phase_disp 0.5306  rank 5.0  old {'comp': 0.93, 'lang': 1.0, 'moti': 0.62, 'occl': 0.5, 'sens': 0.82}  new {'comp': 0.92, 'lang': 0.86, 'moti': 0.55, 'occl': 0.55, 'rule': 0.52, 'sens': 0.83}
+== bp_trial: transactions 400, accepted 3  BOOTSTRAP FAILED
+  base    tx 400 writes   3  old_mean 0.592  new_rule 0.438  disp 0.1211  phase_disp 0.1211  rank 11.7  old {'comp': 0.85, 'lang': 0.79, 'moti': 0.33, 'occl': 0.25, 'sens': 0.73}  new {'comp': 0.84, 'lang': 0.72, 'moti': 0.36, 'occl': 0.29, 'rule': 0.44, 'sens': 0.88}
+Bootstrap failed: runs/w5_v4b/2402_bp
+Bootstrap failed: runs/w5_v4b/2402_bp_trial
+Seed 2402 lacks ['bp', 'bp_trial']

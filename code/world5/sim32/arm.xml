@@ -1,0 +1,39 @@
+<mujoco>
+ <option timestep=".002" integrator="implicitfast" gravity="0 0 -9.81"/>
+ <default>
+  <joint damping="1" armature=".012"/>
+  <geom type="box" rgba=".88 .91 .96 1" friction=".55 .005 .001" solref=".006 1"/>
+ </default>
+ <worldbody>
+  <geom pos="0 0 -.035" size=".65 .49 .035" friction=".16 .005 .001" rgba=".43 .57 .65 1"/>
+  <geom pos="-.48 0 .085" size=".074 .074 .085" rgba=".13 .21 .31 1"/>
+  <body pos="-.48 0 .225">
+   <joint type="hinge" name="a"/>
+   <geom size=".055 .055 .054" rgba=".98 .57 .12 1"/>
+   <geom pos=".16 0 .03" size=".16 .041 .038"/>
+   <body pos=".32 0 .105">
+    <joint type="hinge" name="b"/>
+    <geom size=".049 .049 .063" rgba=".14 .21 .32 1"/>
+    <geom pos=".16 0 .035" size=".16 .037 .032"/>
+    <body pos=".32 0 0">
+     <joint name="z" type="slide" range="0 .13"/>
+     <geom size=".044 .044 .054" rgba=".98 .57 .12 1"/>
+     <geom pos="0 0 -.13" size=".022 .022 .1" rgba=".19 .28 .36 1"/>
+     <geom pos="0 0 -.215" size=".032 .053 .018"/>
+     <geom pos="0 .024 -.268" size=".014 .012 .052" rgba=".14 .19 .26 1"/>
+     <geom pos="0 -.024 -.268" size=".014 .012 .052" rgba=".14 .19 .26 1"/>
+    </body>
+   </body>
+  </body>
+  <body name="cube" pos="-.018 0 .049">
+   <freejoint/><geom size=".060 .060 .049" friction=".20 .005 .001" mass=".18" rgba=".99 .21 .16 1"/>
+  </body>
+  <body pos=".22 .19 .052"><freejoint/><geom size=".05 .04 .052" rgba=".14 .88 .66 1"/></body>
+  <body pos=".23 -.21 .035"><freejoint/><geom size=".065 .038 .035" rgba="1 .74 .12 1"/></body>
+ </worldbody>
+ <actuator>
+  <position joint="a" kp="540" kv="36"/>
+  <position joint="b" kp="430" kv="18"/>
+  <position joint="z" kp="3500" kv="110"/>
+ </actuator>
+</mujoco>

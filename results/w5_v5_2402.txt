@@ -1,0 +1,22 @@
+saved runs/w5_v5_timeline.png (1500, 1220)
+== local: transactions 940, accepted 940
+  base    tx 400 writes 400  old_mean 0.977  new_rule 0.583  disp 0.6084  phase_disp 0.6084  rank 8.8  old {'comp': 0.91, 'lang': 1.0, 'moti': 1.0, 'occl': 1.0, 'sens': 0.98}  new {'comp': 0.91, 'lang': 0.85, 'moti': 1.0, 'occl': 1.0, 'rule': 0.58, 'sens': 0.95}
+  static  tx 100 writes 100  old_mean 0.763  new_rule 0.229  disp 0.6413  phase_disp 0.2234  rank 1.8  old {'comp': 0.85, 'lang': 0.91, 'moti': 0.5, 'occl': 0.57, 'sens': 0.98}  new {'comp': 0.9, 'lang': 0.74, 'moti': 0.68, 'occl': 0.48, 'rule': 0.23, 'sens': 0.98}
+  junk    tx 100 writes 100  old_mean 0.733  new_rule 0.229  disp 0.7079  phase_disp 0.3174  rank 19.7  old {'comp': 0.7, 'lang': 0.51, 'moti': 0.79, 'occl': 0.84, 'sens': 0.82}  new {'comp': 0.77, 'lang': 0.45, 'moti': 0.84, 'occl': 0.8, 'rule': 0.23, 'sens': 0.9}
+  new     tx 300 writes 300  old_mean 0.921  new_rule 1.000  disp 1.0123  phase_disp 0.5864  rank 10.5  old {'comp': 0.9, 'lang': 0.85, 'moti': 0.93, 'occl': 0.97, 'sens': 0.96}  new {'comp': 0.94, 'lang': 1.0, 'moti': 0.97, 'occl': 0.97, 'rule': 1.0, 'sens': 0.99}
+  return  tx  40 writes  40  old_mean 0.927  new_rule 1.000  disp 1.0596  phase_disp 0.2513  rank 10.6  old {'comp': 0.9, 'lang': 0.86, 'moti': 0.99, 'occl': 0.99, 'sens': 0.9}  new {'comp': 0.94, 'lang': 0.98, 'moti': 1.0, 'occl': 1.0, 'rule': 1.0, 'sens': 0.9}
+== frozen: transactions 940, accepted 400
+  base    tx 400 writes 400  old_mean 0.977  new_rule 0.583  disp 0.6084  phase_disp 0.6084  rank 8.8  old {'comp': 0.91, 'lang': 1.0, 'moti': 1.0, 'occl': 1.0, 'sens': 0.98}  new {'comp': 0.91, 'lang': 0.85, 'moti': 1.0, 'occl': 1.0, 'rule': 0.58, 'sens': 0.95}
+  static  tx 100 writes   0  old_mean 0.977  new_rule 0.583  disp 0.6084  phase_disp 0.0000  rank 8.8  old {'comp': 0.91, 'lang': 1.0, 'moti': 1.0, 'occl': 1.0, 'sens': 0.98}  new {'comp': 0.91, 'lang': 0.85, 'moti': 1.0, 'occl': 1.0, 'rule': 0.58, 'sens': 0.95}
+  junk    tx 100 writes   0  old_mean 0.977  new_rule 0.583  disp 0.6084  phase_disp 0.0000  rank 8.8  old {'comp': 0.91, 'lang': 1.0, 'moti': 1.0, 'occl': 1.0, 'sens': 0.98}  new {'comp': 0.91, 'lang': 0.85, 'moti': 1.0, 'occl': 1.0, 'rule': 0.58, 'sens': 0.95}
+  new     tx 300 writes   0  old_mean 0.977  new_rule 0.583  disp 0.6084  phase_disp 0.0000  rank 8.8  old {'comp': 0.91, 'lang': 1.0, 'moti': 1.0, 'occl': 1.0, 'sens': 0.98}  new {'comp': 0.91, 'lang': 0.85, 'moti': 1.0, 'occl': 1.0, 'rule': 0.58, 'sens': 0.95}
+  return  tx  40 writes   0  old_mean 0.977  new_rule 0.583  disp 0.6084  phase_disp 0.0000  rank 8.8  old {'comp': 0.91, 'lang': 1.0, 'moti': 1.0, 'occl': 1.0, 'sens': 0.98}  new {'comp': 0.91, 'lang': 0.85, 'moti': 1.0, 'occl': 1.0, 'rule': 0.58, 'sens': 0.95}
+== trial: transactions 940, accepted 53
+  base    tx 400 writes  33  old_mean 0.971  new_rule 0.469  disp 0.3192  phase_disp 0.3192  rank 7.3  old {'comp': 0.91, 'lang': 1.0, 'moti': 1.0, 'occl': 1.0, 'sens': 0.95}  new {'comp': 0.88, 'lang': 0.84, 'moti': 1.0, 'occl': 1.0, 'rule': 0.47, 'sens': 0.98}
+  static  tx 100 writes   0  old_mean 0.971  new_rule 0.469  disp 0.3192  phase_disp 0.0000  rank 7.3  old {'comp': 0.91, 'lang': 1.0, 'moti': 1.0, 'occl': 1.0, 'sens': 0.95}  new {'comp': 0.88, 'lang': 0.84, 'moti': 1.0, 'occl': 1.0, 'rule': 0.47, 'sens': 0.98}
+  junk    tx 100 writes   0  old_mean 0.971  new_rule 0.469  disp 0.3192  phase_disp 0.0000  rank 7.3  old {'comp': 0.91, 'lang': 1.0, 'moti': 1.0, 'occl': 1.0, 'sens': 0.95}  new {'comp': 0.88, 'lang': 0.84, 'moti': 1.0, 'occl': 1.0, 'rule': 0.47, 'sens': 0.98}
+  new     tx 300 writes  20  old_mean 0.963  new_rule 0.990  disp 0.4383  phase_disp 0.2952  rank 7.0  old {'comp': 0.94, 'lang': 0.91, 'moti': 1.0, 'occl': 0.99, 'sens': 0.98}  new {'comp': 0.94, 'lang': 1.0, 'moti': 0.95, 'occl': 1.0, 'rule': 0.99, 'sens': 0.98}
+  return  tx  40 writes   0  old_mean 0.963  new_rule 0.990  disp 0.4383  phase_disp 0.0000  rank 7.0  old {'comp': 0.94, 'lang': 0.91, 'moti': 1.0, 'occl': 0.99, 'sens': 0.98}  new {'comp': 0.94, 'lang': 1.0, 'moti': 0.95, 'occl': 1.0, 'rule': 0.99, 'sens': 0.98}
+base accepted 33 committed steps total 1440 of trial steps 4800
+new accepted 20 committed steps total 1020 of trial steps 3600
+return accepted 0 committed steps total 0 of trial steps 480
