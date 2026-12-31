@@ -16,8 +16,8 @@
 | A | omni model (7B) | experience state + time module inside a world model | a wrong experience kept about 96% of the gain | memory was not really used |
 | B | another omni model, 7B trunk | page library of raw layer-8 rows, retrieval head | stated facts recalled 60 → 99 of 140 after training | base change; not native real time |
 | C | frozen 30B LLM in llama.cpp | the model's own KV, old text deleted over budget | budget 3000 enough; confabulates once facts are gone | deletion never yields "I don't remember" |
-| D | same | library (evicted KV kept, recalled by attention) + compressed memory writer | injection works; more merges, more forgetting | main line moved to the real-time loop and games |
-| E | same (final engine) | large context (32768) + library | repetition traced to eviction holes; 0 repeats with a large budget | stopped; compressed memory never ran in long tests |
+| D | same | library (evicted KV kept, recalled by attention) + learned compressed memory with leveled merging | injection works; more merges, more forgetting | main line moved to the real-time loop and games |
+| E | same (final engine) | large context (32768) + library | runs; compressed memory not enabled | stopped; no long-run results yet |
 
 ## 3. Stages in detail
 
@@ -47,36 +47,85 @@
 
 ### 3.3 C: the KV cache is the memory
 - Engine: one frozen 30B LLM in llama.cpp with a trunk and two branches (think, speak). Over budget, old event bodies are removed with `seq_rm`: thoughts first, then own speech, then heard speech. System prompt, message headers, the first 4 tokens of each event and the recent tokens stay.
-- The model has one global layer every 4 layers without positional encoding; the others are 2048-token sliding windows. Holes from deletion do not scramble order.
-- Budget 3000, 32 turns: all three recall questions right. Budget 1200: heard speech was cut to its first tokens and answers went wrong.
+- The model has one global layer every 4 layers without positional encoding; the others are 2048-token sliding windows. Holes from deletion do not scramble order. A global-layer token costs about 13 KB.
+- Small-window results: section 3.7.
+- Changed facts: the old value kept coming back. Retrieval matched wording, and the model's own earlier answers reinforced the old value. This motivated the ORDER term below.
+- Text gists were rejected as the main memory; a continuous, compact state was required. Hence the two tiers of stage D.
+
+### 3.4 D: two kinds of compression, two memory tiers
+In a broad sense both tiers are compressed memory, but they compress different things:
+- **Library**: non-parametric latent retrieval memory. It stores raw KV and compresses how much takes part in each inference step.
+- **Compressed memory**: learned, lossy latent compression. A writer turns text into fewer memory tokens; it compresses how much is stored.
+
+| | Library | Compressed memory |
+|---|---|---|
+| Stores | raw KV evicted from the context, one page per event (private thoughts excluded) | memory tokens written by the writer, in the K/V of the 13 global layers |
+| Write | stored as is, no training | frozen base + gated LoRA, about 2,048 → 512 (4:1) |
+| Read | on each new utterance its queries are dotted with each page's keys; pages above a threshold, up to 4 pages and 1,024 tokens, return to the trunk, each with one neighbour page on either side (EM-LLM-style contiguity) | readers attend to the memory tokens directly |
+| When full | thinning: the least-recalled page loses half its body; after 3 halvings it is dropped | merging: the oldest pairs are merged and promoted a level |
+| Example | 40k tokens of raw KV → 1,024 tokens selected per step | 40k tokens of text → about 10k memory tokens |
+
+By design the tiers form a hierarchy: the library is a raw buffer of a day or two, the compressed memory a long-term fixed-size state.
+
+### 3.5 Memory-token compression designs
+All in [`phase2/memory/beacon_lib.py`](../phase2/memory/beacon_lib.py) and `train_beacon.py`, switched by environment variables.
+
+1. **Writer**: a gated LoRA acting only at memory-token (beacon) positions, plus a separate reader LoRA.
+2. **Interleaved beacons**: as in Activation Beacon, one beacon after every 4 raw tokens rather than all beacons after the segment (their ablation found all-at-the-end as bad as no pretraining). Raw tokens never see beacons of their own segment; a beacon sees the raw tokens before it and earlier beacons. A beacon takes the position of the last raw token of its unit, so raw text keeps plain-text positions.
+3. **Supervision**: QA supervision stores only what is asked. Reconstruction (ICAE / Activation Beacon recipe) reached 0.41 retained on unseen documents.
+4. **Fixed-size state ("overwrite" arm)**: a reader sees only the beacons of the last M segments; older beacons vanish. Whatever is still needed must have been carried into newer beacons when they were written.
+5. **Merging**: two actions only, write and merge. A merge joins two adjacent memory tokens in the same layer (a variant relaying upward through layers failed).
+   - It starts as an exact average plus a zero-initialised MLP correction, so step 0 is averaging.
+   - A merged token stands for `count` originals; readers add log(count), keeping attention mass. The engine copies it into `count` cells.
+   - Learned keep weights per pair and KV head decide which of the two tokens dominates.
+6. **Age**: after each write, every older beacon's K becomes K0 + b · log(1 + age), age = segments since writing. On global layers without positional encoding this adds (q · b) · log(1 + age) to the score. Training computes it per reader–memory pair.
+7. **When and who (ORDER)**: two zero-initialised vectors per global layer, age_b (hours ago, log scale) and src_b (heard from the user vs said by the agent). Motivated by changed facts where both values were read and neither the newer one nor the speaker could be told.
+8. **Knowing it is fuzzy (GIST)**: targets depend on merge depth. Depth ≤ 3 must be exact; at depth 4 one third and at depth ≥ 5 two thirds of the questions get an "Approximately …" answer with an "unclear details" tail, chosen by a fixed hash of the question. The aim is vague answers instead of invention when memory is deeply merged.
+9. **Distractor blocks**: memory blocks from other sessions added during training, count log-uniform from 0 to the limit, half from similar sessions, some made to look merged and older. Aimed at "many blocks confuse reading".
+10. **Gradient only through the last seconds**: the front of a long sequence is computed once without gradient and only read by the rest; a first step towards "live a day, back-propagate only the last seconds".
+
+Numbers so far:
+- Reconstruction supervision: 0.41 retained on unseen documents.
+- More merges, more forgetting: 0 / 3 / 4 / 5 merges → 7/8, 4/8, 3/8, 1/8 correct (small 50-step test).
+- Values without owners: reverse questions 4/24 from memory vs 24/24 from the text.
+- Many blocks: only the last 50 segments 67%, everything unmerged 53%.
+- Injection into llama.cpp: with keys permuted to the GGUF RoPE-pair order, first tokens matched PyTorch on 17/24.
+- Speed: with 197k memory tokens first-token latency 0.020 → 0.027 s; 0.6–0.7 s to write a segment.
+- The fixed-size state, ORDER, GIST, distractors and learned keep weights are implemented but have no complete controlled results.
+
+### 3.6 Forgetting curves
+Three were built.
+
+**(1) Training-free replacement memory (omni phase).** A stream of 327 windows; completion gain for questions about events k windows back:
+
+| windows back | 1 | 4 | 8 | 16 | 32 | 64 | 128 |
+|---|---|---|---|---|---|---|---|
+| FIFO | 2.39 | 2.45 | 2.49 | 2.41 | 2.30 | −0.09 | 0.01 |
+| replace one random slot every 2 s | 1.92 | 1.79 | 1.61 | 1.31 | 0.84 | 0.24 | −0.07 |
+| replace finer groups | 0.77 | 0.69 | 0.58 | 0.37 | 0.15 | 0.00 | −0.06 |
+
+- FIFO remembers everything within capacity and forgets everything right after.
+- Random replacement (as in MemoryLLM) keeps recent events clear and older ones gradually fuzzier, still readable at twice the capacity, without partitions or explicit eviction of the oldest.
+- The replacement unit must be at least 2 s; finer units could not be read by the encoder.
+
+**(2) Library thinning.** When full, the page recalled least (then least recently) loses half of its body: punctuation first, then function words, content words, digits last; headers stay. After 3 halvings the page is dropped. A recall counts as use, as in MemoryBank's strength update. The kept tokens' KV still carries part of what the dropped ones said, so a thinned page is fuzzy rather than empty.
+
+**(3) Leveled merging in compressed memory.** Level L holds up to CAP · 2^L blocks (CAP = 2). On overflow the oldest block's adjacent slots merge and the block moves up a level; past level 6 it expires. Older means more merged and vaguer, with capacity growing logarithmically. Combined with the log(1 + age) bias and GIST targets.
+
+### 3.7 How far a small window goes (early engine)
+Using only the model's own KV, deleting old bodies over budget:
+- Budget 3000, 32 turns: all three recall questions right, including one that appeared only in the agent's own speech.
+- Budget 1200: heard speech was cut to its first 4 tokens; head count and dietary restrictions went wrong.
+- Delete-only was best: the turn-134 question fully right, 2 of the 4 final questions.
 - Merging old tokens into centroids (mean or k-means) made the model invent names, and first-token latency went from 0.08 s to 0.41 s.
-- Delete-only was best, but once a fact was fully gone (512 turns, about 97 min) the model never said it did not remember; it invented numbers. A fixed "earlier details are unclear" marker did not help.
-- Changed facts: the old value kept coming back. Retrieval matched wording, and the model's own earlier answers reinforced the old value.
-- Text gists were rejected as the main memory.
+- Each deleted message still keeps a header, its first 4 tokens and an end token (about 10 cells). In long talks these stubs alone overflow the budget; a third level that removes the oldest stubs is needed.
+- First-token latency stayed flat over 97 minutes (median 0.07–0.08 s).
+- Once a fact was fully gone (512 turns, about 97 min) the model never said it did not remember; it invented numbers. A fixed "earlier details are unclear" marker did not help. This motivated GIST.
+- The working budget was later raised from 8,000 to 32,768.
 
-### 3.4 D: library and compressed memory
-**Library**
-- Evicted KV is stored verbatim as pages (up to 40,000 tokens).
-- On new speech, the model's own attention (query · page keys) picks 4 pages to restore, up to 1,024 tokens. No trained retrieval head.
-
-**Compressed memory**
-- Writer: frozen base + gated LoRA writes memory tokens (about 2,048 → 512) into the K/V of the 13 global layers. When full, the oldest are merged pairwise.
-- Supervision decides what is stored:
-  - QA supervision stored only the sentences that were asked. Unasked sentences of the same document stayed at the untrained level (0.207) after 300 steps.
-  - Reconstruction (ICAE / Activation Beacon recipe): after 600 steps the retained share was 0.41 on 6 unseen documents and 0.42 on training documents. This is general writing, not memorisation.
-- Values without owners: asking the reverse ("who is allergic to X?") scored 4/24 from memory vs 24/24 from the text. All training questions gave the owner and asked for the value.
-- More merges, more forgetting: 0 / 3 / 4 / 5 merges → 7/8, 4/8, 3/8, 1/8 correct.
-- Many blocks confuse reading: 43k memory tokens with merges 50–55%, 197k without merges 53%, only the last 50 segments 67%. Training saw at most 3 segments; deployment had hundreds. Fix: add distractor blocks from other sessions during training.
-- Speed is not the problem: with 197k memory tokens first-token latency went from 0.020 to 0.027 s; writing a segment took 0.6–0.7 s.
-- Injection into llama.cpp:
-  - At first injected memory had no effect (first token matched PyTorch on 0/24). GGUF stores the K projection rows in RoPE-pair interleaved order; HF uses two halves.
-  - After the permutation, K cosine was 0.997–0.999 and first tokens matched on 17/24. The rest were quantisation ties (NF4 vs Q4_K).
-  - Questions must sit more than 2048 positions after the memory slots, beyond the sliding windows. A merged token with count c is copied into c slots, which equals adding log c.
-- An early engine version connected an external memory worker through files (segment text → .kv) and ran.
-
-### 3.5 E: final configuration
-- Context budget 32768 (recent 16384) + library. The compressed-memory interface remained but was never enabled in long runs.
-- Earlier repetition came from a small harness budget (6200 / 2048) that evicted text into holes, not from the weights. A large budget gave 0 evictions and 0 repeats.
+### 3.8 Final version
+- The final engine used a large context (32,768) plus the library. The compressed-memory interface remained but was not enabled.
+- No long-run results exist yet for both tiers together, so recall of events one or two days old is untested.
 
 ## 4. Open problems
 
@@ -85,7 +134,7 @@
 3. **Finding the right block among many.** Train with distractor blocks, block count sampled uniformly up to the limit.
 4. **Changed facts.** New values must override old ones; retrieval cannot rely on wording alone.
 5. **Retention around 0.4**, falling quickly with merges.
-6. **Compressed memory never ran in the live loop.** Recall of events one or two days old was never tested.
+6. **No long-run results for both tiers together.** The fixed-size state, ORDER, GIST and distractors are implemented but lack complete controls.
 7. **Write amount following thinking and speaking, images by information content**: designed only.
 
 ## 5. Lessons
