@@ -56,7 +56,7 @@ Phase 2 went through three bases: a world model on an omni model, then memory wo
 - Memory as KV: library recall works. Injecting externally computed K/V into llama.cpp needs the GGUF RoPE key permutation.
 - The body was the weakest link. STEVE-1 barely reacts to its goal input, so thinking and acting were disconnected. A fast core that reads the LLM state directly was designed and smoke-tested only.
 
-Lessons from both phases: [docs/lessons.md](docs/lessons.md). Related work: [docs/related_work.md](docs/related_work.md).
+Memory in detail: [docs/phase2_memory.md](docs/phase2_memory.md). Lessons from both phases: [docs/lessons.md](docs/lessons.md). Related work: [docs/related_work.md](docs/related_work.md).
 
 ## 5. Layout
 
@@ -67,6 +67,7 @@ docs/
   phase2_engine_harness.md       real-time engine versions, tick loop, memory layers, tools
   phase2_training_eval.md        reader SFT rounds, data pipeline, scenario evaluation, long runs
   phase2_perception_body.md      ear, eye, fast eye, mouth, scheduler, bridge, body, fast core
+  phase2_memory.md               memory design and implementation; compression heads and interface alignment
   related_work.md                prior work and what was borrowed
   lessons.md                     symptom / cause / next time
 phase1/
